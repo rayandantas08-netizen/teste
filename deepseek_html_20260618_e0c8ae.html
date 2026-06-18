@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Hospitalar - Almoxarifado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --secondary: #0891b2;
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --info: #2563eb;
+            --purple: #7c3aed;
+            --pink: #ec4899;
+        }
+
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: #f1f5f9;
+        }
+
+        .sidebar {
+            background: var(--primary);
+            min-height: 100vh;
+            width: 260px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            transition: all 0.3s;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .sidebar::-webkit-scrollbar-track {
+            background: var(--primary);
+        }
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 2px;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .sidebar-brand {
+            padding: 20px 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .sidebar-brand h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: white;
+            letter-spacing: -0.5px;
+        }
+        .sidebar-brand span {
+            color: var(--secondary);
+        }
+        .sidebar-brand small {
+            display: block;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 400;
+            margin-top: 2px;
+        }
+
+        .nav-item {
+            padding: 10px 24px;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.05);
+            color: white;
+        }
+        .nav-item.active {
+            background: rgba(255,255,255,0.08);
+            color: white;
+            border-left-color: var(--secondary);
+        }
+        .nav-item i {
+            width: 20px;
+            font-size: 16px;
+        }
+
+        .nav-section {
+            padding: 16px 24px 8px;
+            color: #475569;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            transition: all 0.2s;
+        }
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .stat-card {
+            padding: 20px;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            transition: all 0.2s;
+            border: 1px solid #f1f5f9;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-success:hover {
+            background: #047857;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-danger:hover {
+            background: #b91c1c;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-warning:hover {
+            background: #b45309;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
+        }
+
+        .btn-purple {
+            background: var(--purple);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-purple:hover {
+            background: #6d28d9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.2s;
+            background: white;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+        }
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1);
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlide 0.3s ease-out;
+        }
+
+        @keyframes modalSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-body {
+            padding: 24px;
+        }
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-block;
+        }
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .badge-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .badge-info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .badge-secondary {
+            background: #f1f5f9;
+            color: #475569;
+        }
+        .badge-purple {
+            background: #ede9fe;
+            color: #5b21b6;
+        }
+        .badge-pink {
+            background: #fce7f3;
+            color: #9d174d;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        thead {
+            background: #f8fafc;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+        }
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .tab-button {
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            color: #64748b;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        .tab-button.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        .tab-button:hover {
+            color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: white;
+            padding: 16px 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.4s;
+            z-index: 2000;
+            max-width: 400px;
+            border-left: 4px solid var(--success);
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+        .toast.warning {
+            border-left-color: var(--warning);
+        }
+        .toast.info {
+            border-left-color: var(--info);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #f1f5f9;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.6s ease;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 90;
+        }
+        .overlay.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 16px;
+            }
+            .mobile-menu-btn {
+                display: flex !important;
+            }
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .status-badge .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .dot-green {
+            background: var(--success);
+        }
+        .dot-yellow {
+            background: var(--warning);
+        }
+        .dot-red {
+            background: var(--danger);
+        }
+        .dot-blue {
+            background: var(--info);
+        }
+        .dot-purple {
+            background: var(--purple);
+        }
+
+        .prescription-item {
+            border-left: 3px solid var(--purple);
+            padding-left: 12px;
+        }
+
+        .receipt-item {
+            border-left: 3px solid var(--success);
+            padding-left: 12px;
+        }
+
+        .internal-use {
+            border-left: 3px solid var(--info);
+            padding-left: 12px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <h1>🏥 <span>Almox</span>Hosp</h1>
+            <small>Sistema Hospitalar Integrado</small>
+        </div>
+        
+        <div class="nav-section">Menu Principal</div>
+        <div class="nav-item active" onclick="showPage('dashboard')">
+            <i class="fas fa-th-large"></i> Dashboard
+        </div>
+        <div class="nav-item" onclick="showPage('estoque')">
+            <i class="fas fa-boxes"></i> Estoque
+        </div>
+        <div class="nav-item" onclick="showPage('pedidos')">
+            <i class="fas fa-clipboard-list"></i> Pedidos
+        </div>
+        <div class="nav-item" onclick="showPage('recebimento')">
+            <i class="fas fa-truck-loading"></i> Recebimento
+        </div>
+        
+        <div class="nav-section">Prescrições & Baixas</div>
+        <div class="nav-item" onclick="showPage('prescricoes')">
+            <i class="fas fa-prescription"></i> Prescrições
+        </div>
+        <div class="nav-item" onclick="showPage('baixa')">
+            <i class="fas fa-arrow-down"></i> Baixa de Medicamentos
+        </div>
+        
+        <div class="nav-section">Relatórios & Módulos</div>
+        <div class="nav-item" onclick="showPage('laudos')">
+            <i class="fas fa-file-medical-alt"></i> Laudos
+        </div>
+        <div class="nav-item" onclick="showPage('receitas')">
+            <i class="fas fa-prescription-bottle"></i> Receitas
+        </div>
+        <div class="nav-item" onclick="showPage('fornecedores')">
+            <i class="fas fa-truck"></i> Fornecedores
+        </div>
+        <div class="nav-item" onclick="showPage('relatorios')">
+            <i class="fas fa-chart-bar"></i> Relatórios
+        </div>
+        
+        <div class="nav-section">Configurações</div>
+        <div class="nav-item" onclick="showPage('configuracoes')">
+            <i class="fas fa-cog"></i> Configurações
+        </div>
+    </aside>
+
+    <div class="overlay" id="overlay" onclick="toggleMobileMenu()"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-4">
+                <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900" id="pageTitle">Dashboard</h2>
+                    <p class="text-sm text-slate-500" id="pageSubtitle">Visão geral do almoxarifado</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="relative">
+                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" class="form-input pl-9 w-48" placeholder="Buscar...">
+                </div>
+                <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center cursor-pointer hover:bg-slate-300 transition">
+                    <span class="font-bold text-slate-700">AD</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div id="page-dashboard" class="page-content">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+                <div class="stat-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-slate-500 font-medium">Total Itens</p>
+                            <p class="text-2xl font-bold text-slate-900 mt-1">1,284</p>
+                        </div>
+                        <div class="stat-icon bg-blue-50 text-blue-600">
+                            <i class="fas fa-cubes"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-slate-500 font-medium">Baixo Estoque</p>
+                            <p class="text-2xl font-bold text-slate-900 mt-1">23</p>
+                        </div>
+                        <div class="stat-icon bg-amber-50 text-amber-600">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-slate-500 font-medium">Pedidos Pendentes</p>
+                            <p class="text-2xl font-bold text-slate-900 mt-1">17</p>
+                        </div>
+                        <div class="stat-icon bg-purple-50 text-purple-600">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-slate-500 font-medium">Prescrições Ativas</p>
+                            <p class="text-2xl font-bold text-slate-900 mt-1">32</p>
+                        </div>
+                        <div class="stat-icon bg-pink-50 text-pink-600">
+                            <i class="fas fa-prescription"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-slate-500 font-medium">NF Pendentes</p>
+                            <p class="text-2xl font-bold text-slate-900 mt-1">8</p>
+                        </div>
+                        <div class="stat-icon bg-emerald-50 text-emerald-600">
+                            <i class="fas fa-file-invoice"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+                <div class="card p-6">
+                    <h3 class="font-semibold text-slate-900 mb-4">Prescrições Recentes</h3>
+                    <div class="space-y-3">
+                        <div class="prescription-item flex items-center justify-between py-2 border-b border-slate-100">
+                            <div>
+                                <p class="font-medium text-sm">Amoxicilina 500mg</p>
+                                <p class="text-xs text-slate-500">Dr. Carlos Silva • Paciente: Maria Santos</p>
+                            </div>
+                            <span class="badge badge-purple">AGUARDANDO</span>
+                        </div>
+                        <div class="prescription-item flex items-center justify-between py-2 border-b border-slate-100">
+                            <div>
+                                <p class="font-medium text-sm">Paracetamol 750mg</p>
+                                <p class="text-xs text-slate-500">Dra. Ana Paula • Paciente: João Pereira</p>
+                            </div>
+                            <span class="badge badge-warning">EM ANDAMENTO</span>
+                        </div>
+                        <div class="prescription-item flex items-center justify-between py-2">
+                            <div>
+                                <p class="font-medium text-sm">Insulina NPH 100UI</p>
+                                <p class="text-xs text-slate-500">Dr. Roberto Santos • Paciente: Carla Souza</p>
+                            </div>
+                            <span class="badge badge-success">ENTREGUE</span>
+                        </div>
+                    </div>
+                    <button class="btn-secondary w-full mt-4 justify-center" onclick="showPage('prescricoes')">
+                        <i class="fas fa-eye"></i> Ver todas as prescrições
+                    </button>
+                </div>
+
+                <div class="card p-6">
+                    <h3 class="font-semibold text-slate-900 mb-4">Últimos Recebimentos</h3>
+                    <div class="space-y-3">
+                        <div class="receipt-item flex items-center justify-between py-2 border-b border-slate-100">
+                            <div>
+                                <p class="font-medium text-sm">NF-2024-001 - MedSupply</p>
+                                <p class="text-xs text-slate-500">18/06/2024 • 15 itens</p>
+                            </div>
+                            <span class="badge badge-success">CONFERIDO</span>
+                        </div>
+                        <div class="receipt-item flex items-center justify-between py-2 border-b border-slate-100">
+                            <div>
+                                <p class="font-medium text-sm">NF-2024-002 - PharmaCorp</p>
+                                <p class="text-xs text-slate-500">17/06/2024 • 8 itens</p>
+                            </div>
+                            <span class="badge badge-warning">EM CONFERÊNCIA</span>
+                        </div>
+                        <div class="receipt-item flex items-center justify-between py-2">
+                            <div>
+                                <p class="font-medium text-sm">NF-2024-003 - HealthPlus</p>
+                                <p class="text-xs text-slate-500">16/06/2024 • 12 itens</p>
+                            </div>
+                            <span class="badge badge-danger">PENDENTE</span>
+                        </div>
+                    </div>
+                    <button class="btn-secondary w-full mt-4 justify-center" onclick="showPage('recebimento')">
+                        <i class="fas fa-plus"></i> Novo Recebimento
+                    </button>
+                </div>
+            </div>
+
+            <div class="card p-6">
+                <h3 class="font-semibold text-slate-900 mb-4">Movimentações Recentes</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data/Hora</th>
+                                <th>Produto</th>
+                                <th>Tipo</th>
+                                <th>Quantidade</th>
+                                <th>Responsável</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-xs">18/06/2024 14:32</td>
+                                <td>Luvas Cirúrgicas</td>
+                                <td><span class="badge badge-success">ENTRADA</span></td>
+                                <td>+50</td>
+                                <td>João Silva</td>
+                                <td><span class="badge badge-success">CONCLUÍDO</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-xs">18/06/2024 11:15</td>
+                                <td>Amoxicilina 500mg</td>
+                                <td><span class="badge badge-purple">PRESCRIÇÃO</span></td>
+                                <td>-30</td>
+                                <td>Enf. Maria Santos</td>
+                                <td><span class="badge badge-warning">EM ANDAMENTO</span></td>
+                            </tr>
+                            <tr>
+                                <td class="text-xs">17/06/2024 09:45</td>
+                                <td>Álcool 70%</td>
+                                <td><span class="badge badge-info">USO INTERNO</span></td>
+                                <td>-10</td>
+                                <td>Enf. Carlos Oliveira</td>
+                                <td><span class="badge badge-success">CONCLUÍDO</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ESTOQUE -->
+        <div id="page-estoque" class="page-content" style="display:none;">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-semibold text-slate-900">Controle de Estoque</h3>
+                    <p class="text-sm text-slate-500">Gerencie todos os produtos do almoxarifado</p>
+                </div>
+                <button class="btn-primary" onclick="openModal('modalProduto')">
+                    <i class="fas fa-plus"></i> Novo Produto
+                </button>
+            </div>
+
+            <div class="card p-4 mb-4">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                    <input type="text" class="form-input" placeholder="Buscar produto...">
+                    <select class="form-select">
+                        <option value="">Todas as categorias</option>
+                        <option>Medicamentos</option>
+                        <option>Curativos</option>
+                        <option>Instrumentos</option>
+                        <option>Laboratório</option>
+                    </select>
+                    <select class="form-select">
+                        <option value="">Status</option>
+                        <option>Em estoque</option>
+                        <option>Baixo estoque</option>
+                        <option>Esgotado</option>
+                    </select>
+                    <button class="btn-secondary"><i class="fas fa-filter"></i> Aplicar Filtros</button>
+                </div>
+            </div>
+
+            <div class="card overflow-hidden">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Produto</th>
+                                <th>Categoria</th>
+                                <th>Quantidade</th>
+                                <th>Min. Estoque</th>
+                                <th>Lote</th>
+                                <th>Validade</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="font-mono text-xs">001</td>
+                                <td>
+                                    <p class="font-medium">Luvas Cirúrgicas</p>
+                                    <p class="text-xs text-slate-500">Caixa com 100 unidades</p>
+                                </td>
+                                <td>Curativos</td>
+                                <td>
+                                    <span class="font-medium text-red-600">12</span>
+                                    <div class="progress-bar mt-1">
+                                        <div class="progress-fill bg-red-500" style="width: 12%"></div>
+                                    </div>
+                                </td>
+                                <td>50</td>
+                                <td>LOT-2024-001</td>
+                                <td class="text-xs">12/2025</td>
+                                <td><span class="badge badge-danger">CRÍTICO</span></td>
+                                <td>
+                                    <button class="text-slate-500 hover:text-slate-700 mr-2" onclick="openModal('modalProduto')">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="text-slate-500 hover:text-red-600">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="font-mono text-xs">002</td>
+                                <td>
+                                    <p class="font-medium">Amoxicilina 500mg</p>
+                                    <p class="text-xs text-slate-500">Cartela com 10 comprimidos</p>
+                                </td>
+                                <td>Medicamentos</td>
+                                <td>
+                                    <span class="font-medium text-emerald-600">345</span>
+                                    <div class="progress-bar mt-1">
+                                        <div class="progress-fill bg-emerald-500" style="width: 69%"></div>
+                                    </div>
+                                </td>
+                                <td>200</td>
+                                <td>LOT-2024-005</td>
+                                <td class="text-xs">06/2026</td>
+                                <td><span class="badge badge-success">OK</span></td>
+                                <td>
+                                    <button class="text-slate-500 hover:text-slate-700 mr-2">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="text-slate-500 hover:text-red-600">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-4 border-t border-slate-100 flex items-center justify-between">
+                    <p class="text-sm text-slate-500">Mostrando 2 de 45 produtos</p>
+                    <div class="flex gap-2">
+                        <button class="btn-secondary text-sm"><i class="fas fa-chevron-left"></i></button>
+                        <button class="btn-primary text-sm">1</button>
+                        <button class="btn-secondary text-sm">2</button>
+                        <button class="btn-secondary text-sm">3</button>
+                        <button class="btn-secondary text-sm"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PEDIDOS -->
+        <div id="page-pedidos" class="page-content" style="display:none;">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-semibold text-slate-900">Pedidos de Compra</h3>
+                    <p class="text-sm text-slate-500">Gerencie solicitações e ordens de compra</p>
+                </div>
+                <button class="btn-primary" onclick="openModal('modalPedido')">
+                    <i class="fas fa-plus"></i> Novo Pedido
+                </button>
+            </div>
+
+            <div class="border-b border-slate-200 mb-4">
+                <button class="tab-button active" onclick="switchTab('tab-pendentes')">Pendentes (12)</button>
+                <button class="tab-button" onclick="switchTab('tab-aprovados')">Aprovados (8)</button>
+                <button class="tab-button" onclick="switchTab('tab-em-transito')">Em Trânsito (5)</button>
+                <button class="tab-button" onclick="switchTab('tab-finalizados')">Finalizados (15)</button>
+            </div>
+
+            <div id="tab-pendentes" class="tab-content active">
+                <div class="card overflow-hidden">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Pedido</th>
+                                <th>Fornecedor</th>
+                                <th>Produtos</th>
+                                <th>Valor</th>
+                                <th>Data</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="font-mono text-xs font-medium">PO-2024-001</td>
+                                <td>MedSupply</td>
+                                <td>
+                                    <span class="text-xs">Luvas (50), Máscaras (100)</span>
+                                </td>
+                                <td>R$ 2.450,00</td>
+                                <td>15/06/2024</td>
+                                <td><span class="badge badge-warning">AGUARDANDO</span></td>
+                                <td>
+                                    <button class="btn-success text-xs py-1 px-3 mr-1" onclick="showToast('Pedido aprovado!', 'success')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="btn-secondary text-xs py-1 px-3 mr-1">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn-danger text-xs py-1 px-3">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- RECEBIMENTO -->
+        <div id="page-recebimento" class="page-content" style="display:none;">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-semibold text-slate-900">Recebimento de Mercadorias</h3>
+                    <p class="text-sm text-slate-500">Registro de entrada de produtos e notas fiscais</p>
+                </div>
+                <button class="btn-primary" onclick="openModal('modalRecebimento')">
+                    <i class="fas fa-file-invoice"></i> Registrar Recebimento
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
+                <div class="stat-card">
+                    <p class="text-sm text-slate-500">NF Pendentes</p>
+                    <p class="text-2xl font-bold text-slate-900">8</p>
+                </div>
+                <div class="stat-card">
+                    <p class="text-sm text-slate-500">Em Conferência</p>
+                    <p class="text-2xl font-bold text-slate-900">3</p>
+                </div>
+                <div class="stat-card">
+                    <p class="text-sm text-slate-500">Conferidos Hoje</p>
+                    <p class="text-2xl font-bold text-slate-900">5</p>
+                </div>
+            </div>
+
+            <div class="card overflow-hidden">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>NF</th>
+                                <th>Fornecedor</th>
+                                <th>Pedido</th>
+                                <th>Data Emissão</th>
+                                <th>Data Recebimento</th>
+                                <th>Itens</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="font-mono text-xs font-medium">NF-2024-001</td>
+                                <td>MedSupply</td>
+                                <td class="font-mono text-xs">PO-2024-001</td>
+                                <td>15/06/2024</td>
+                                <td>18/06/2024</td>
+                                <td>15</td>
+                                <td>R$ 2.450,00</td>
+                                <td>
+                                    <span class="badge badge-success">
+                                        <i class="fas fa-check-circle"></i> CONFERIDO
+                                    </span>
+                                </td>
+                                <td>
+                                    <button class="text-slate-500 hover:text-slate-700 mr-2">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="text-slate-500 hover:text-slate-700 mr-2">
+                                        <i class="fas fa-print"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="font-mono text-xs font-medium">NF-2024-002</td>
+                                <td>PharmaCorp</td>
+                                <td class="font-mono text-xs">PO-2024-002</td>
+                                <td>16/06/2024</td>
+                                <td>18/06/2024</td>
+                                <td>8</td>
+                                <td>R$ 1.870,00</td>
+                                <td>
+                                    <span class="badge badge-warning">
+                                        <i class="fas fa-clock"></i> EM CONFERÊNCIA
+                                    </span>
+                                </td>
+                                <td>
+                                    <button class="btn-success text-xs py-1 px-3 mr-1" onclick="showToast('Conferência finalizada!', 'success')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="text-slate-500 hover:text-slate-700 mr-2">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="font-mono text-xs font-medium">NF-2024-003</td>
+                                <td>HealthPlus</td>
+                                <td class="font-mono text-xs">PO-2024-003</td>
+                                <td>14/06/2024</td>
+                                <td>—</td>
+                                <td>12</td>
+                                <td>R$ 3.200,00</td>
+                                <td>
+                                    <span class="badge badge-danger">
+                                        <i class="fas fa-exclamation-triangle"></i> PENDENTE
+                                    </span>
+                                </td>
+                                <td>
+                                    <button class="btn-primary text-xs py-1 px-3" onclick="openModal('modalRecebimento')">
+                                        <i class="fas fa-arrow-right"></i> Receber
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRESCRIÇÕES -->
+        <div id="page-prescricoes" class="page-content" style="display:none;">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-semibold text-slate-900">Prescrições Médicas</h3>
+                    <p class="text-sm text-slate-500">Gerenciamento de prescrições e receituário</p>
+                </div>
+                <button class="btn-purple" onclick="openModal('modalPrescricao')">
+                    <i class="fas fa-plus"></i> Nova Prescrição
+                </button>
+            </div>
+
+            <div class="border-b border-slate-200 mb-4">
+                <button class="tab-button active" onclick="switchTab('tab-ativas')">Ativas (32)</button>
+                <button class="tab-button" onclick="switchTab('tab-em-andamento')">Em Andamento (15)</button>
+                <button class="tab-button" onclick="switchTab('tab-concluidas')">Concluídas (28)</button>
+                <button class="tab-button" onclick="switchTab('tab-canceladas')">Canceladas (5)</button>
+            </div>
+
+            <div id="tab-ativas" class="tab-content active">
+                <div class="card overflow-hidden">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Prescrição</th>
+                                <th>Paciente</th>
+                                <th>Médico</th>
+                                <th>Medicamentos</th>
+                                <th>Data</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="font-mono text-xs font-medium">#PR-2024-001</td>
+                                <td>Maria Santos</td>
+                                <td>Dr. Carlos Silva</td>
+                                <td>
+                                    <span class="text-xs">Amoxicilina 500mg (30 comp)</span>
+                                    <span class="text-xs block text-slate-500">Paracetamol 750mg (20 comp)</span>
+                                </td>
+                                <td>18/06/2024</td>
+                                <td><span class="badge badge-purple">AGUARDANDO</span></td>
+                                <td>
+                                    <button class="btn-success text-xs py-1 px-3 mr-1" onclick="showPage('baixa')">
+                                        <i class="fas fa-arrow-down"></i> Baixar
+                                    </button>
+                                    <button class="text-slate-500 hover:text-slate-700 mr-2">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="font-mono text-xs font-medium">#PR-2024-002</td>
+                                <td>João Pereira</td>
+                                <td>Dra. Ana Paula</td>
+                                <td>
+                                    <span class="text-xs">Insulina NPH 100UI (2 frascos)</span>
+                                </td>
+                                <td>18/06/2024</td>
+                                <td><span class="badge badge-warning">EM ANDAMENTO</span></td>
+                                <td>
+                                    <button class="btn-success text-xs py-1 px-3 mr-1" onclick="showPage('baixa')">
+                                        <i class="fas fa-arrow-down"></i> Baixar
+                                    </button>
+                                    <button class="text-slate-500 hover:text-slate-700 mr-2">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- BAIXA DE MEDICAMENTOS -->
+        <div id="page-baixa" class="page-content" style="display:none;">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-semibold text-slate-900">Baixa de Medicamentos</h3>
+                    <p class="text-sm text-slate-500">Registro de saída de medicamentos por prescrição ou uso interno</p>
+                </div>
+                <button class="btn-primary" onclick="openModal('modalBaixa')">
+                    <i class="fas fa-arrow-down"></i> Nova Baixa
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+                <div class="card p-4">
+                    <h4 class="font-semibold text-slate-900 mb-2">Baixa por Prescrição</h4>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between p-2 bg-slate-50 rounded-lg">
+                            <div>
+                                <p class="text-sm font-medium">Amoxicilina 500mg</p>
+                                <p class="text-xs text-slate-500">Paciente: Maria Santos</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-semibold text-purple-600">-30 unidades</p>
+                                <p class="text-xs text-slate-500">Prescrição #PR-2024-001</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-2 bg-slate-50 rounded-lg">
+                            <div>
+                                <p class="text-sm font-medium">Insulina NPH 100UI</p>
+                                <p class="text-xs text-slate-500">Paciente: João Pereira</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-semibold text-purple-600">-2 frascos</p>
+                                <p class="text-xs text-slate-500">Prescrição #PR-2024-002</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card p-4">
+                    <h4 class="font-semibold text-slate-900 mb-2">Baixa para Uso Interno</h4>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between p-2 bg-slate-50 rounded-lg internal-use">
+                            <div>
+                                <p class="text-sm font-medium">Álcool 70%</p>
+                                <p class="text-xs text-slate-500">Setor: Enfermagem</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-semibold text-blue-600">-5 litros</p>
+                                <p class="text-xs text-slate-500">Uso: Limpeza de superfícies</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-2 bg-slate-50 rounded-lg internal-use">
+                            <div>
+                                <p class="text-sm font-medium">Seringas 5ml</p>
+                                <p class="text-xs text-slate-500">Setor: Enfermagem</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-semibold text-blue-600">-50 unidades</p>
+                                <p class="text-xs text-slate-500">Uso: Administração de medicamentos</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card overflow-hidden">
+                <h4 class="font-semibold text-slate-900 p-4 pb-0">Histórico de Baixas</h4>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Produto</th>
+                                <th>Quantidade</th>
+                                <th>Tipo</th>
+                                <th>Prescrição/Setor</th>
+                                <th>Responsável</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-xs">18/06/2024 14:30</td>
+                                <td>Amoxicilina 500mg</td>
+                                <td class="text-red-600">-30</td>
+                                <td><span class="badge badge-purple">PRESCRIÇÃO</span></td>
+                                <td>#PR-2024-001</td>
+                                <td>Enf. Maria Santos</td>
+                            </tr>
+                            <tr>
+                                <td class="text-xs">18/06/2024 11:20</td>
+                                <td>Álcool 70%</td>
+                                <td class="text-red-600">-5</td>
+                                <td><span class="badge badge-info">USO INTERNO</span></td>
+                                <td>Enfermagem</td>
+                                <td>Enf. Carlos Oliveira</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- LAUDOS -->
+        <div id="page-laudos" class="page-content" style="display:none;">
+            <h3 class="text-lg font-semibold text-slate-900 mb-4">Laudos e Exames</h3>
+            <div class="card p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="border border-slate-200 rounded-lg p-4 hover:shadow-md transition">
+                        <div class="flex items-center justify-between">
+                            <span class="badge badge-info">PENDENTE</span>
+                            <span class="text-xs text-slate-500">18/06/2024</span>
+                        </div>
+                        <p class="font-semibold mt-2">Exame de Sangue - Maria Santos</p>
+                        <p class="text-sm text-slate-500">Solicitado por: Dr. Carlos Silva</p>
+                        <button class="btn-secondary text-sm mt-3">
+                            <i class="fas fa-file-pdf"></i> Visualizar
+                        </button>
+                    </div>
+                    <div class="border border-slate-200 rounded-lg p-4 hover:shadow-md transition">
+                        <div class="flex items-center justify-between">
+                            <span class="badge badge-success">CONCLUÍDO</span>
+                            <span class="text-xs text-slate-500">17/06/2024</span>
+                        </div>
+                        <p class="font-semibold mt-2">Raio-X Tórax - João Pereira</p>
+                        <p class="text-sm text-slate-500">Solicitado por: Dra. Ana Paula</p>
+                        <button class="btn-secondary text-sm mt-3">
+                            <i class="fas fa-file-pdf"></i> Visualizar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RECEITAS -->
+        <div id="page-receitas" class="page-content" style="display:none;">
+            <h3 class="text-lg font-semibold text-slate-900 mb-4">Receitas Médicas</h3>
+            <div class="card p-6">
+                <div class="space-y-4">
+                    <div class="border border-slate-200 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-semibold">Paciente: Maria Santos</p>
+                                <p class="text-sm text-slate-500">Médico: Dr. Carlos Silva • 18/06/2024</p>
+                            </div>
+                            <span class="badge badge-success">ATIVA</span>
+                        </div>
+                        <div class="mt-2 space-y-1">
+                            <p class="text-sm">• Amoxicilina 500mg - 1 comprimido a cada 8h (30 dias)</p>
+                            <p class="text-sm">• Paracetamol 750mg - 1 comprimido a cada 6h (20 dias)</p>
+                        </div>
+                        <button class="btn-purple text-sm mt-3">
+                            <i class="fas fa-print"></i> Imprimir Receita
+                        </button>
+                    </div>
+                    <div class="border border-slate-200 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="font-semibold">Paciente: João Pereira</p>
+                                <p class="text-sm text-slate-500">Médico: Dra. Ana Paula • 18/06/2024</p>
+                            </div>
+                            <span class="badge badge-warning">EM USO</span>
+                        </div>
+                        <div class="mt-2 space-y-1">
+                            <p class="text-sm">• Insulina NPH 100UI - 20UI 2x ao dia (30 dias)</p>
+                        </div>
+                        <button class="btn-purple text-sm mt-3">
+                            <i class="fas fa-print"></i> Imprimir Receita
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FORNECEDORES -->
+        <div id="page-fornecedores" class="page-content" style="display:none;">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-semibold text-slate-900">Fornecedores</h3>
+                    <p class="text-sm text-slate-500">Gestão de fornecedores cadastrados</p>
+                </div>
+                <button class="btn-primary" onclick="openModal('modalFornecedor')">
+                    <i class="fas fa-plus"></i> Novo Fornecedor
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="card p-6 hover:shadow-lg transition">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h4 class="font-semibold text-slate-900">MedSupply</h4>
+                            <p class="text-sm text-slate-500">Materiais Médicos</p>
+                        </div>
+                        <span class="badge badge-success">ATIVO</span>
+                    </div>
+                    <div class="mt-4 space-y-2 text-sm">
+                        <p><i class="fas fa-phone text-slate-400 w-5"></i> (11) 3456-7890</p>
+                        <p><i class="fas fa-envelope text-slate-400 w-5"></i> contato@medsupply.com</p>
+                        <p><i class="fas fa-map-marker-alt text-slate-400 w-5"></i> São Paulo, SP</p>
+                    </div>
+                    <div class="mt-4 flex gap-2">
+                        <button class="btn-secondary text-sm flex-1"><i class="fas fa-edit"></i> Editar</button>
+                        <button class="btn-danger text-sm"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+                <div class="card p-6 hover:shadow-lg transition">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h4 class="font-semibold text-slate-900">PharmaCorp</h4>
+                            <p class="text-sm text-slate-500">Distribuidora Farmacêutica</p>
+                        </div>
+                        <span class="badge badge-success">ATIVO</span>
+                    </div>
+                    <div class="mt-4 space-y-2 text-sm">
+                        <p><i class="fas fa-phone text-slate-400 w-5"></i> (11) 4567-8901</p>
+                        <p><i class="fas fa-envelope text-slate-400 w-5"></i> vendas@pharmacorp.com</p>
+                        <p><i class="fas fa-map-marker-alt text-slate-400 w-5"></i> Rio de Janeiro, RJ</p>
+                    </div>
+                    <div class="mt-4 flex gap-2">
+                        <button class="btn-secondary text-sm flex-1"><i class="fas fa-edit"></i> Editar</button>
+                        <button class="btn-danger text-sm"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+                <div class="card p-6 hover:shadow-lg transition">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h4 class="font-semibold text-slate-900">HealthPlus</h4>
+                            <p class="text-sm text-slate-500">Equipamentos Hospitalares</p>
+                        </div>
+                        <span class="badge badge-warning">EM REVISÃO</span>
+                    </div>
+                    <div class="mt-4 space-y-2 text-sm">
+                        <p><i class="fas fa-phone text-slate-400 w-5"></i> (11) 5678-9012</p>
+                        <p><i class="fas fa-envelope text-slate-400 w-5"></i> healthplus@health.com</p>
+                        <p><i class="fas fa-map-marker-alt text-slate-400 w-5"></i> Belo Horizonte, MG</p>
+                    </div>
+                    <div class="mt-4 flex gap-2">
+                        <button class="btn-secondary text-sm flex-1"><i class="fas fa-edit"></i> Editar</button>
+                        <button class="btn-danger text-sm"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RELATÓRIOS -->
+        <div id="page-relatorios" class="page-content" style="display:none;">
+            <h3 class="text-lg font-semibold text-slate-900 mb-4">Relatórios</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="card p-6 hover:shadow-lg transition cursor-pointer" onclick="showToast('Gerando relatório...', 'info')">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                            <i class="fas fa-file-alt text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold">Relatório de Estoque</h4>
+                            <p class="text-sm text-slate-500">Posição atual do estoque</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card p-6 hover:shadow-lg transition cursor-pointer" onclick="showToast('Gerando relatório...', 'info')">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center text-purple-600">
+                            <i class="fas fa-prescription text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold">Relatório de Prescrições</h4>
+                            <p class="text-sm text-slate-500">Medicamentos prescritos</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card p-6 hover:shadow-lg transition cursor-pointer" onclick="showToast('Gerando relatório...', 'info')">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
+                            <i class="fas fa-file-invoice text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold">Relatório de NF</h4>
+                            <p class="text-sm text-slate-500">Notas fiscais recebidas</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONFIGURAÇÕES -->
+        <div id="page-configuracoes" class="page-content" style="display:none;">
+            <h3 class="text-lg font-semibold text-slate-900 mb-4">Configurações</h3>
+            <div class="card p-6 max-w-2xl">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Nível Mínimo de Estoque (%)</label>
+                        <input type="number" class="form-input" value="20" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Dias para Alerta de Validade</label>
+                        <input type="number" class="form-input" value="30" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Formato de Data</label>
+                        <select class="form-select">
+                            <option>DD/MM/YYYY</option>
+                            <option>MM/DD/YYYY</option>
+                            <option>YYYY-MM-DD</option>
+                        </select>
+                    </div>
+                    <div class="flex gap-4 pt-4">
+                        <button class="btn-primary" onclick="showToast('Configurações salvas!', 'success')">
+                            <i class="fas fa-save"></i> Salvar
+                        </button>
+                        <button class="btn-secondary">
+                            <i class="fas fa-undo"></i> Restaurar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODALS -->
+    <!-- Modal Produto -->
+    <div class="modal" id="modalProduto">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="text-lg font-bold text-slate-900"><i class="fas fa-box text-blue-600 mr-2"></i> Novo Produto</h3>
+                <button onclick="closeModal('modalProduto')" class="text-slate-400 hover:text-slate-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Nome *</label><input type="text" class="form-input" placeholder="Produto"></div>
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Código *</label><input type="text" class="form-input" placeholder="Código"></div>
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Categoria *</label>
+                        <select class="form-select"><option>Medicamentos</option><option>Curativos</option><option>Instrumentos</option><option>Laboratório</option></select>
+                    </div>
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Unidade *</label>
+                        <select class="form-select"><option>Unidade</option><option>Caixa</option><option>Pacote</option><option>Litros</option></select>
+                    </div>
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Quantidade *</label><input type="number" class="form-input" placeholder="0"></div>
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Estoque Mínimo *</label><input type="number" class="form-input" placeholder="50"></div>
+                    <div class="col-span-2"><label class="block text-sm font-medium text-slate-700 mb-1.5">Lote</label><input type="text" class="form-input" placeholder="LOT-2024-001"></div>
+                    <div class="col-span-2"><label class="block text-sm font-medium text-slate-700 mb-1.5">Validade</label><input type="date" class="form-input"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('modalProduto')">Cancelar</button>
+                <button class="btn-primary" onclick="closeModal('modalProduto'); showToast('Produto cadastrado!', 'success')">
+                    <i class="fas fa-save"></i> Salvar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pedido -->
+    <div class="modal" id="modalPedido">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="text-lg font-bold text-slate-900"><i class="fas fa-clipboard-list text-blue-600 mr-2"></i> Novo Pedido</h3>
+                <button onclick="closeModal('modalPedido')" class="text-slate-400 hover:text-slate-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="space-y-4">
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Fornecedor *</label>
+                        <select class="form-select"><option>MedSupply</option><option>PharmaCorp</option><option>HealthPlus</option></select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Itens *</label>
+                        <div class="border border-slate-200 rounded-lg p-4 space-y-2">
+                            <div class="flex items-center gap-4">
+                                <select class="form-select flex-1"><option>Luvas Cirúrgicas</option><option>Máscaras N95</option><option>Seringas 5ml</option></select>
+                                <input type="number" class="form-input w-24" placeholder="Qtd">
+                                <button class="text-red-500"><i class="fas fa-trash"></i></button>
+                            </div>
+                            <button class="btn-secondary text-sm w-full"><i class="fas fa-plus"></i> Adicionar</button>
+                        </div>
+                    </div>
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Data Prevista</label><input type="date" class="form-input"></div>
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Observações</label><textarea class="form-input" rows="2"></textarea></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('modalPedido')">Cancelar</button>
+                <button class="btn-primary" onclick="closeModal('modalPedido'); showToast('Pedido criado!', 'success')">
+                    <i class="fas fa-check"></i> Criar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Recebimento -->
+    <div class="modal" id="modalRecebimento">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="text-lg font-bold text-slate-900"><i class="fas fa-file-invoice text-emerald-600 mr-2"></i> Registrar Recebimento</h3>
+                <button onclick="closeModal('modalRecebimento')" class="text-slate-400 hover:text-slate-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="space-y-4">
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Número da NF *</label><input type="text" class="form-input" placeholder="NF-2024-001"></div>
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Pedido Relacionado</label>
+                        <select class="form-select"><option>PO-2024-001</option><option>PO-2024-002</option><option>PO-2024-003</option></select>
+                    </div>
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Fornecedor *</label>
+                        <select class="form-select"><option>MedSupply</option><option>PharmaCorp</option><option>HealthPlus</option></select>
+                    </div>
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Data Emissão *</label><input type="date" class="form-input"></div>
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Data Recebimento *</label><input type="date" class="form-input"></div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Produtos Recebidos</label>
+                        <div class="border border-slate-200 rounded-lg p-4 space-y-2">
+                            <div class="flex items-center gap-4">
+                                <select class="form-select flex-1"><option>Luvas Cirúrgicas</option><option>Máscaras N95</option></select>
+                                <input type="number" class="form-input w-24" placeholder="Qtd">
+                                <input type="text" class="form-input w-24" placeholder="Lote">
+                            </div>
+                            <button class="btn-secondary text-sm w-full"><i class="fas fa-plus"></i> Adicionar</button>
+                        </div>
+                    </div>
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Observações</label><textarea class="form-input" rows="2"></textarea></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('modalRecebimento')">Cancelar</button>
+                <button class="btn-success" onclick="closeModal('modalRecebimento'); showToast('Recebimento registrado!', 'success')">
+                    <i class="fas fa-check"></i> Registrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Prescrição -->
+    <div class="modal" id="modalPrescricao">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="text-lg font-bold text-slate-900"><i class="fas fa-prescription text-purple-600 mr-2"></i> Nova Prescrição</h3>
+                <button onclick="closeModal('modalPrescricao')" class="text-slate-400 hover:text-slate-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="space-y-4">
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Paciente *</label><input type="text" class="form-input" placeholder="Nome do paciente"></div>
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Médico Responsável *</label>
+                        <select class="form-select"><option>Dr. Carlos Silva</option><option>Dra. Ana Paula</option><option>Dr. Roberto Santos</option></select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Medicamentos *</label>
+                        <div class="border border-slate-200 rounded-lg p-4 space-y-2">
+                            <div class="flex items-center gap-4">
+                                <select class="form-select flex-1"><option>Amoxicilina 500mg</option><option>Paracetamol 750mg</option><option>Insulina NPH 100UI</option></select>
+                                <input type="number" class="form-input w-24" placeholder="Qtd">
+                                <input type="text" class="form-input w-32" placeholder="Posologia">
+                            </div>
+                            <button class="btn-secondary text-sm w-full"><i class="fas fa-plus"></i> Adicionar</button>
+                        </div>
+                    </div>
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Observações</label><textarea class="form-input" rows="2" placeholder="Informações adicionais..."></textarea></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('modalPrescricao')">Cancelar</button>
+                <button class="btn-purple" onclick="closeModal('modalPrescricao'); showToast('Prescrição criada!', 'success')">
+                    <i class="fas fa-save"></i> Salvar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Baixa -->
+    <div class="modal" id="modalBaixa">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="text-lg font-bold text-slate-900"><i class="fas fa-arrow-down text-blue-600 mr-2"></i> Nova Baixa de Medicamento</h3>
+                <button onclick="closeModal('modalBaixa')" class="text-slate-400 hover:text-slate-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="space-y-4">
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Tipo de Baixa *</label>
+                        <select class="form-select" id="tipoBaixa" onchange="toggleBaixaType()">
+                            <option value="prescricao">Por Prescrição</option>
+                            <option value="interno">Uso Interno</option>
+                        </select>
+                    </div>
+                    <div id="campoPrescricao">
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Prescrição *</label>
+                        <select class="form-select"><option>#PR-2024-001 - Maria Santos</option><option>#PR-2024-002 - João Pereira</option></select>
+                    </div>
+                    <div id="campoInterno" style="display:none;">
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Setor *</label>
+                        <select class="form-select"><option>Enfermagem</option><option>Emergência</option><option>UTI</option><option>Centro Cirúrgico</option></select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1.5">Produto *</label>
+                        <select class="form-select"><option>Amoxicilina 500mg</option><option>Paracetamol 750mg</option><option>Insulina NPH 100UI</option></select>
+                    </div>
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Quantidade *</label><input type="number" class="form-input" placeholder="Quantidade a baixar"></div>
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Responsável *</label><input type="text" class="form-input" placeholder="Nome do responsável"></div>
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Observações</label><textarea class="form-input" rows="2"></textarea></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('modalBaixa')">Cancelar</button>
+                <button class="btn-primary" onclick="closeModal('modalBaixa'); showToast('Baixa registrada!', 'success')">
+                    <i class="fas fa-check"></i> Registrar Baixa
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Fornecedor -->
+    <div class="modal" id="modalFornecedor">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="text-lg font-bold text-slate-900"><i class="fas fa-truck text-blue-600 mr-2"></i> Novo Fornecedor</h3>
+                <button onclick="closeModal('modalFornecedor')" class="text-slate-400 hover:text-slate-600">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Nome *</label><input type="text" class="form-input" placeholder="Nome"></div>
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">CNPJ</label><input type="text" class="form-input" placeholder="XX.XXX.XXX/XXXX-XX"></div>
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Telefone *</label><input type="text" class="form-input" placeholder="(XX) XXXX-XXXX"></div>
+                    <div><label class="block text-sm font-medium text-slate-700 mb-1.5">Email *</label><input type="email" class="form-input" placeholder="contato@fornecedor.com"></div>
+                    <div class="col-span-2"><label class="block text-sm font-medium text-slate-700 mb-1.5">Endereço</label><input type="text" class="form-input" placeholder="Rua, número, bairro, cidade, estado"></div>
+                    <div class="col-span-2"><label class="block text-sm font-medium text-slate-700 mb-1.5">Categoria</label>
+                        <select class="form-select"><option>Materiais Médicos</option><option>Farmacêutica</option><option>Equipamentos</option></select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('modalFornecedor')">Cancelar</button>
+                <button class="btn-primary" onclick="closeModal('modalFornecedor'); showToast('Fornecedor cadastrado!', 'success')">
+                    <i class="fas fa-save"></i> Salvar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle text-emerald-500 text-xl" id="toastIcon"></i>
+        <div>
+            <p class="font-medium text-slate-900" id="toastTitle">Sucesso!</p>
+            <p class="text-sm text-slate-500" id="toastMessage">Operação realizada com sucesso.</p>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // NAVEGAÇÃO
+        // ============================================
+        function showPage(pageId) {
+            document.querySelectorAll('.page-content').forEach(el => el.style.display = 'none');
+            const target = document.getElementById(`page-${pageId}`);
+            if (target) target.style.display = 'block';
+            
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => {
+                if (el.textContent.trim().toLowerCase() === getPageTitle(pageId).toLowerCase()) {
+                    el.classList.add('active');
+                }
+            });
+            
+            document.getElementById('pageTitle').textContent = getPageTitle(pageId);
+            document.getElementById('pageSubtitle').textContent = getPageSubtitle(pageId);
+            closeMobileMenu();
+        }
+
+        function getPageTitle(pageId) {
+            const titles = {
+                'dashboard': 'Dashboard',
+                'estoque': 'Estoque',
+                'pedidos': 'Pedidos',
+                'recebimento': 'Recebimento',
+                'prescricoes': 'Prescrições',
+                'baixa': 'Baixa de Medicamentos',
+                'laudos': 'Laudos',
+                'receitas': 'Receitas',
+                'fornecedores': 'Fornecedores',
+                'relatorios': 'Relatórios',
+                'configuracoes': 'Configurações'
+            };
+            return titles[pageId] || pageId;
+        }
+
+        function getPageSubtitle(pageId) {
+            const subtitles = {
+                'dashboard': 'Visão geral do almoxarifado',
+                'estoque': 'Gerencie todos os produtos',
+                'pedidos': 'Solicitações e ordens de compra',
+                'recebimento': 'Registro de entrada e notas fiscais',
+                'prescricoes': 'Gerenciamento de prescrições médicas',
+                'baixa': 'Registro de saída de medicamentos',
+                'laudos': 'Laudos e exames',
+                'receitas': 'Receitas médicas',
+                'fornecedores': 'Gestão de fornecedores',
+                'relatorios': 'Relatórios gerenciais',
+                'configuracoes': 'Configurações do sistema'
+            };
+            return subtitles[pageId] || '';
+        }
+
+        // ============================================
+        // MODAIS
+        // ============================================
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            });
+        });
+
+        // ============================================
+        // TOAST
+        // ============================================
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const title = document.getElementById('toastTitle');
+            const msg = document.getElementById('toastMessage');
+            
+            toast.className = 'toast';
+            
+            const configs = {
+                'success': { icon: 'fa-check-circle', color: 'text-emerald-500', title: 'Sucesso!' },
+                'error': { icon: 'fa-times-circle', color: 'text-red-500', title: 'Erro!' },
+                'warning': { icon: 'fa-exclamation-triangle', color: 'text-amber-500', title: 'Aviso!' },
+                'info': { icon: 'fa-info-circle', color: 'text-blue-500', title: 'Informação' }
+            };
+            
+            const config = configs[type] || configs.success;
+            icon.className = `fas ${config.icon} ${config.color} text-xl`;
+            title.textContent = config.title;
+            msg.textContent = message;
+            
+            if (type === 'error') toast.classList.add('error');
+            if (type === 'warning') toast.classList.add('warning');
+            if (type === 'info') toast.classList.add('info');
+            
+            toast.classList.add('show');
+            clearTimeout(window.toastTimeout);
+            window.toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // ============================================
+        // TABS
+        // ============================================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            
+            document.querySelectorAll('.tab-button').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(el => {
+                if (el.textContent.toLowerCase().includes(tabId.replace('tab-', '').toLowerCase())) {
+                    el.classList.add('active');
+                }
+            });
+        }
+
+        // ============================================
+        // BAIXA - TOGGLE TIPO
+        // ============================================
+        function toggleBaixaType() {
+            const tipo = document.getElementById('tipoBaixa').value;
+            document.getElementById('campoPrescricao').style.display = tipo === 'prescricao' ? 'block' : 'none';
+            document.getElementById('campoInterno').style.display = tipo === 'interno' ? 'block' : 'none';
+        }
+
+        // ============================================
+        // MOBILE
+        // ============================================
+        function toggleMobileMenu() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+
+        function closeMobileMenu() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('overlay').classList.remove('active');
+        }
+
+        // ============================================
+        // INICIALIZAÇÃO
+        // ============================================
+        console.log('🏥 Sistema Hospitalar - Almoxarifado Integrado');
+        console.log('📦 Total de itens: 1,284');
+        console.log('⚠️  Baixo estoque: 23');
+        console.log('📋 Pedidos pendentes: 17');
+        console.log('💊 Prescrições ativas: 32');
+        console.log('📄 NF pendentes: 8');
+    </script>
+</body>
+</html>
